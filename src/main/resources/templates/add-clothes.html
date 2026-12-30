@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Clothes - My Wardrobe</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            width: 420px;
+            max-width: 85%;
+            padding: 30px;
+            margin: 25px;
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #8e44ad;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #513943;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #8e44ad;
+        }
+
+        .rack-box {
+            background: #f8efff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 1px solid #d8b4e8;
+        }
+
+        .rack-box h3 {
+            color: #8e44ad;
+            margin: 0;
+            text-align: center;
+        }
+
+        input[type="file"] {
+            background: #f8efff;
+            border: 2px dashed #8e44ad;
+            cursor: pointer;
+        }
+
+        #preview {
+            width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+            background: #f8efff;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: linear-gradient(90deg, #8e44ad, #e84393);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #8e44ad;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>👗 Add Clothes</h1>
+
+    <p class="subtitle">
+        Add a new outfit to your digital wardrobe
+    </p>
+
+    <form th:action="@{/save-clothes}"
+          th:object="${clothing}"
+          method="post"
+          enctype="multipart/form-data">
+
+        <label>Clothes Name</label>
+
+        <input type="text"
+               th:field="*{name}"
+               placeholder="Enter clothes name"
+               required>
+
+        <label>Category</label>
+
+        <select th:field="*{category}" required>
+            <option value="">Select Category</option>
+            <option value="Shirt">Shirt</option>
+            <option value="T-Shirt">T-Shirt</option>
+            <option value="Jeans">Jeans</option>
+            <option value="Kurti">Kurti</option>
+            <option value="Dress">Dress</option>
+            <option value="Jacket">Jacket</option>
+        </select>
+
+        <label>Color</label>
+
+        <input type="text"
+               th:field="*{color}"
+               placeholder="Enter color"
+               required>
+
+        <label>Season</label>
+
+        <select th:field="*{season}" required>
+            <option value="">Select Season</option>
+            <option value="Summer">Summer</option>
+            <option value="Winter">Winter</option>
+            <option value="Rainy">Rainy</option>
+            <option value="All Season">All Season</option>
+        </select>
+
+        <label>Occasion</label>
+
+        <select th:field="*{occasion}" required>
+            <option value="">Select Occasion</option>
+            <option value="College">College</option>
+            <option value="Party">Party</option>
+            <option value="Office">Office</option>
+            <option value="Wedding">Wedding</option>
+            <option value="Casual">Casual</option>
+            <option value="Formal">Formal</option>
+            <option value="Festival">Festival</option>
+            <option value="Traditional">Traditional</option>
+            <option value="Interview">Interview</option>
+        </select>
+
+        <!-- New Smart Wardrobe Rack Section -->
+
+        <div class="rack-box">
+
+            <h3>📍 Wardrobe Rack Location</h3>
+
+            <label>Rack Number</label>
+
+            <select th:field="*{rackNumber}" required>
+                <option value="">Select Rack Number</option>
+                <option value="01">Rack 01</option>
+                <option value="02">Rack 02</option>
+                <option value="03">Rack 03</option>
+                <option value="04">Rack 04</option>
+                <option value="05">Rack 05</option>
+                <option value="06">Rack 06</option>
+            </select>
+
+            <label>Section</label>
+
+            <select th:field="*{sectionName}" required>
+                <option value="">Select Section</option>
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+                <option value="D">Section D</option>
+            </select>
+
+        </div>
+
+        <label for="imageFile">📷 Upload Clothes Image</label>
+
+        <input type="file"
+               id="imageFile"
+               name="imageFile"
+               accept="image/*"
+               onchange="previewImage(this)">
+
+        <img id="preview" alt="Clothing image preview">
+
+        <button type="submit">
+            Save Clothes
+        </button>
+
+    </form>
+
+    <a class="back" th:href="@{/dashboard}">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    function previewImage(input) {
+
+        const preview = document.getElementById("preview");
+
+        if (input.files && input.files[0]) {
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = "block";
+            };
+
+            reader.readAsDataURL(input.files[0]);
+
+        } else {
+
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>

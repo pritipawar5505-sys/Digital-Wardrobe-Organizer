@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Collection - My Wardrobe</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: #8e44ad;
+            margin-top: 30px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .collection {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            width: 260px;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .card h2 {
+            color: #e84393;
+            text-align: center;
+        }
+
+        .card p {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .icon {
+            text-align: center;
+            font-size: 70px;
+            padding: 40px 0;
+            background: #f8efff;
+            border-radius: 15px;
+        }
+
+        .buttons {
+            text-align: center;
+            margin: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(90deg, #8e44ad, #e84393);
+            color: white;
+            padding: 12px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            font-size: 15px;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .delete {
+            background: #e74c3c;
+        }
+
+        .empty {
+            text-align: center;
+            color: #333;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        /* Smart Wardrobe Rack */
+
+        .rack-location {
+            background: #f3e5f5;
+            border: 2px solid #ce93d8;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+        }
+
+        .rack-location h3 {
+            color: #8e44ad;
+            text-align: center;
+            margin: 5px 0 10px;
+            font-size: 18px;
+        }
+
+        .rack-location p {
+            color: #6a1b9a;
+            margin: 8px 0;
+        }
+
+        /* Smart Search and Filter */
+
+        .filter-box {
+            background: white;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        .filter-box h2 {
+            color: #8e44ad;
+        }
+
+        .filter-box input,
+        .filter-box select {
+            padding: 12px;
+            margin: 8px;
+            border: 1px solid #ce93d8;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        #noResults {
+            text-align: center;
+            color: #8e44ad;
+            display: none;
+            font-size: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>👗 My Collection</h1>
+
+    <p class="subtitle">
+        Explore your digital wardrobe
+    </p>
+
+    <div class="buttons">
+
+        <a class="btn" th:href="@{/add-clothes}">
+            + Add Clothes
+        </a>
+
+        <a class="btn" th:href="@{/wardrobe-rack}">
+            Smart Wardrobe Rack
+        </a>
+
+        <a class="btn" th:href="@{/dashboard}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <!-- Smart Search and Filter -->
+
+    <div class="filter-box">
+
+        <h2>🔍 Smart Clothes Search</h2>
+
+        <input type="text"
+               id="searchName"
+               placeholder="Search clothes name">
+
+        <select id="rackFilter">
+            <option value="">All Racks</option>
+            <option>Rack 1</option>
+            <option>Rack 2</option>
+            <option>Rack 3</option>
+            <option>Rack 4</option>
+            <option>Rack 5</option>
+        </select>
+
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option>T-Shirt</option>
+            <option>Kurti</option>
+            <option>Jeans</option>
+            <option>Jacket</option>
+            <option>Saree</option>
+            <option>Shirt</option>
+        </select>
+
+        <input type="text"
+               id="colorFilter"
+               placeholder="Search color">
+
+        <button class="btn" onclick="filterClothes()">
+            Search
+        </button>
+
+        <button class="btn" onclick="resetFilters()">
+            Reset
+        </button>
+
+    </div>
+
+    <!-- Empty Collection -->
+
+    <div class="empty" th:if="${#lists.isEmpty(clothes)}">
+
+        <h2>No Clothes Found</h2>
+        <p>Add your first clothing item.</p>
+
+    </div>
+
+    <p id="noResults">No matching clothes found.</p>
+
+    <!-- Clothes Collection -->
+
+    <div class="collection">
+
+        <div class="card" th:each="item : ${clothes}"
+             th:attr="data-name=${item.name},
+                      data-rack=${item.rackNumber},
+                      data-category=${item.category},
+                      data-color=${item.color}">
+
+            <!-- Uploaded Image -->
+
+            <img th:if="${item.image != null and item.image != ''}"
+                 th:src="@{/uploads/{file}(file=${item.image})}"
+                 alt="Clothes Image">
+
+            <!-- Default Icon -->
+
+            <div class="icon"
+                 th:if="${item.image == null or item.image == ''}"
+                 th:text="${item.category == 'T-Shirt' ? '👕' :
+                           item.category == 'Kurti' ? '👚' :
+                           item.category == 'Jeans' ? '👖' :
+                           item.category == 'Jacket' ? '🧥' :
+                           item.category == 'Saree' ? '🥻' :
+                           item.category == 'Shirt' ? '👔' :
+                           '👗'}">
+            </div>
+
+            <h2 th:text="${item.name}"></h2>
+
+            <p>
+                <b>Category:</b>
+                <span th:text="${item.category}"></span>
+            </p>
+
+            <p>
+                <b>Color:</b>
+                <span th:text="${item.color}"></span>
+            </p>
+
+            <p>
+                <b>Season:</b>
+                <span th:text="${item.season}"></span>
+            </p>
+
+            <p>
+                <b>Occasion:</b>
+                <span th:text="${item.occasion}"></span>
+            </p>
+
+            <!-- Smart Rack Location -->
+
+            <div class="rack-location">
+
+                <h3>📍 Clothes Location</h3>
+
+                <p>
+                    <b>Rack Number:</b>
+                    <span th:text="${item.rackNumber != null
+                        ? item.rackNumber : 'Not Assigned'}">
+                    </span>
+                </p>
+
+                <p>
+                    <b>Section:</b>
+                    <span th:text="${item.sectionName != null
+                        ? item.sectionName : 'Not Assigned'}">
+                    </span>
+                </p>
+
+            </div>
+
+            <!-- Edit and Delete -->
+
+            <div class="actions">
+
+                <a class="btn"
+                   th:href="@{/edit-clothes/{id}(id=${item.id})}">
+                    Edit
+                </a>
+
+                <a class="btn delete"
+                   th:href="@{/delete-clothes/{id}(id=${item.id})}"
+                   onclick="return confirm('Are you sure you want to delete?')">
+                    Delete
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript Search Function -->
+
+    <script>
+
+        function filterClothes() {
+
+            let name = document.getElementById("searchName")
+                .value.trim().toLowerCase();
+
+            let rack = document.getElementById("rackFilter")
+                .value.toLowerCase();
+
+            let category = document.getElementById("categoryFilter")
+                .value.toLowerCase();
+
+            let color = document.getElementById("colorFilter")
+                .value.trim().toLowerCase();
+
+            let cards = document.querySelectorAll(".card");
+
+            let found = 0;
+
+            cards.forEach(function(card) {
+
+                let matchName = (card.dataset.name || "")
+                    .toLowerCase().includes(name);
+
+                let matchRack = !rack ||
+                    (card.dataset.rack || "").toLowerCase() === rack;
+
+                let matchCategory = !category ||
+                    (card.dataset.category || "").toLowerCase() === category;
+
+                let matchColor = (card.dataset.color || "")
+                    .toLowerCase().includes(color);
+
+                if (matchName && matchRack &&
+                    matchCategory && matchColor) {
+
+                    card.style.display = "";
+                    found++;
+
+                } else {
+
+                    card.style.display = "none";
+
+                }
+
+            });
+
+            document.getElementById("noResults").style.display =
+                found === 0 && cards.length > 0 ? "block" : "none";
+
+        }
+
+        function resetFilters() {
+
+            document.getElementById("searchName").value = "";
+
+            document.getElementById("rackFilter").value = "";
+
+            document.getElementById("categoryFilter").value = "";
+
+            document.getElementById("colorFilter").value = "";
+
+            filterClothes();
+
+        }
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile - Digital Wardrobe</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg,
+                        #faf5f2, #f0dfe1);
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #513943;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .profile-card {
+            max-width: 450px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            background: #a77c82;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            font-size: 45px;
+        }
+
+        h2 {
+            color: #513943;
+        }
+
+        .info {
+            background: #faf5f2;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #513943;
+            overflow-wrap: anywhere;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #79545e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #513943;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Digital Wardrobe Organizer</h1>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="avatar">👤</div>
+
+        <h2>My Profile</h2>
+
+        <div class="info">
+            <h3>Email Address</h3>
+            <p th:text="${email}">User Email</p>
+        </div>
+
+        <a th:href="@{/dashboard}" class="btn">
+            Dashboard
+        </a>
+
+        <a th:href="@{/collection}" class="btn">
+            My Collection
+        </a>
+
+    </div>
+
+</body>
+</html>

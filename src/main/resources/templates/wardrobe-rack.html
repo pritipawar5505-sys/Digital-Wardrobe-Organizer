@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Wardrobe Rack</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #faf5f2;
+    color: #513943;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 25px;
+}
+
+/* Banner */
+
+.banner {
+    background: linear-gradient(135deg, #a77c82, #513943);
+    color: white;
+    padding: 35px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 5px 15px #00000020;
+}
+
+.banner h1 {
+    margin: 0;
+    font-size: 36px;
+}
+
+.banner p {
+    font-size: 18px;
+}
+
+/* Search */
+
+.search {
+    width: 100%;
+    padding: 15px;
+    margin: 25px 0;
+    border: 2px solid #c9a9ad;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+}
+
+.search:focus {
+    border-color: #79565e;
+    box-shadow: 0 0 8px #c9a9ad;
+}
+
+.result-info {
+    display: none;
+    background: #e5ffe9;
+    border: 2px solid #28a745;
+    color: #176b2c;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+/* Wooden Wardrobe */
+
+.rack {
+    background: linear-gradient(135deg, #ad7954, #805035);
+    border: 8px solid #70452d;
+    border-radius: 18px;
+    margin-bottom: 30px;
+    padding: 12px;
+    box-shadow: 0 8px 18px #00000030;
+}
+
+.rack-header {
+    background: linear-gradient(135deg, #795037, #4e2d1c);
+    color: white;
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.rack-header h2 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.count {
+    background: #fff5e8;
+    color: #70452d;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.rack-content {
+    padding-top: 12px;
+}
+
+/* Four Sections */
+
+.sections-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.section {
+    background: #fff5e8;
+    border: 4px solid #70452d;
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 190px;
+    box-shadow: inset 0 5px 12px #00000020;
+}
+
+.section-title {
+    background: #e5c5a6;
+    color: #59351f;
+    text-align: center;
+    padding: 10px;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 12px;
+    border-bottom: 3px solid #b68b68;
+}
+
+/* Clothes Cards */
+
+.clothes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.item {
+    background: white;
+    border: 1px solid #d5b79e;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 12px #00000020;
+}
+
+.item img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    background: #faf5f2;
+    border-radius: 8px;
+}
+
+.item h3 {
+    color: #513943;
+    margin: 10px 0;
+}
+
+.item p {
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+.default-icon {
+    font-size: 60px;
+    padding: 25px;
+    background: #faf5f2;
+    border-radius: 8px;
+}
+
+.location {
+    display: inline-block;
+    background: #79565e;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* Edit and Delete Buttons */
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.edit-btn {
+    background: #3498db;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.edit-btn:hover {
+    background: #2471a3;
+}
+
+.delete-btn {
+    background: #e74c3c;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.delete-btn:hover {
+    background: #c0392b;
+}
+
+/* Empty Section */
+
+.empty {
+    text-align: center;
+    color: #98765d;
+    padding: 25px 5px;
+    font-size: 15px;
+}
+
+.empty-icon {
+    font-size: 35px;
+    margin-bottom: 8px;
+}
+
+/* Highlight Matching Section */
+
+.section.highlight {
+    border: 4px solid #28a745;
+    background: #e5ffe9;
+    box-shadow: 0 0 15px #28a74580;
+}
+
+.section.highlight .section-title {
+    background: #28a745;
+    color: white;
+    border-bottom-color: #176b2c;
+}
+
+.item.highlight {
+    border: 2px solid #28a745;
+    background: #f0fff4;
+}
+
+.item.highlight .location {
+    background: #28a745;
+    color: white;
+}
+
+.rack.highlight {
+    border-color: #28a745;
+}
+
+/* Navigation */
+
+.buttons {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.back {
+    display: inline-block;
+    background: #513943;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    margin: 5px;
+}
+
+.back:hover {
+    background: #a77c82;
+}
+
+.message {
+    text-align: center;
+    padding: 20px;
+    color: #79565e;
+}
+
+@media (max-width: 700px) {
+
+    .sections-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        padding: 12px;
+    }
+
+    .banner h1 {
+        font-size: 26px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Banner -->
+
+    <div class="banner">
+        <h1>🗄️ Smart Wardrobe Rack</h1>
+
+        <p>Find your clothes easily by rack and section.</p>
+
+        <h3 th:text="|Total Clothes: ${totalClothes}|">
+            Total Clothes: 0
+        </h3>
+    </div>
+
+    <!-- Search Clothes -->
+
+    <input class="search"
+           id="search"
+           type="search"
+           placeholder="🔍 Search name, color, rack or section..."
+           oninput="findClothes()">
+
+    <div class="result-info" id="resultInfo"></div>
+
+    <!-- Rack 1 to Rack 5 -->
+
+    <div class="rack"
+         th:each="n : ${#numbers.sequence(1,5)}"
+         th:with="rackKey=|Rack ${n}|,
+                  rackClothes=${racks.get(rackKey)}">
+
+        <div class="rack-header" onclick="toggleRack(this)">
+
+            <h2 th:text="|🗄️ Rack ${n}|">
+                Rack 1
+            </h2>
+
+            <span class="count"
+                  th:text="${rackClothes == null ? '0 Clothes' : rackClothes.size() + ' Clothes'}">
+                0 Clothes
+            </span>
+
+        </div>
+
+        <div class="rack-content">
+
+            <div class="sections-grid">
+
+                <!-- Section A, B, C and D -->
+
+                <div class="section"
+                     th:each="s : ${ {'A','B','C','D'} }">
+
+                    <div class="section-title"
+                         th:text="|Section ${s}|">
+                        Section A
+                    </div>
+
+                    <div class="clothes-grid"
+                         th:if="${rackClothes != null}">
+
+                        <div class="item"
+                             th:each="cloth : ${rackClothes}"
+                             th:if="${cloth.sectionName != null and
+                             (cloth.sectionName == s or
+                             cloth.sectionName == 'Section ' + s)}"
+                             th:attr="data-search=|${cloth.name} ${cloth.category} ${cloth.color} ${cloth.season} ${cloth.occasion} Rack ${n} Section ${s}|">
+
+                            <!-- Clothing Image -->
+
+                            <img th:if="${cloth.image != null and !cloth.image.isEmpty()}"
+                                 th:src="@{/uploads/{file}(file=${cloth.image})}"
+                                 alt="Clothing Image">
+
+                            <!-- Default Image -->
+
+                            <div class="default-icon"
+                                 th:if="${cloth.image == null or cloth.image.isEmpty()}">
+                                👕
+                            </div>
+
+                            <h3 th:text="${cloth.name}">
+                                Clothes Name
+                            </h3>
+
+                            <p>
+                                <b>Category:</b>
+                                <span th:text="${cloth.category}"></span>
+                            </p>
+
+                            <p>
+                                <b>Color:</b>
+                                <span th:text="${cloth.color}"></span>
+                            </p>
+
+                            <p>
+                                <b>Season:</b>
+                                <span th:text="${cloth.season}"></span>
+                            </p>
+
+                            <p>
+                                <b>Occasion:</b>
+                                <span th:text="${cloth.occasion}"></span>
+                            </p>
+
+                            <span class="location"
+                                  th:text="|Rack ${n} - Section ${s}|">
+                                Rack 1 - Section A
+                            </span>
+
+                            <!-- Edit and Delete Buttons -->
+
+                            <div class="action-buttons">
+
+                                <a class="edit-btn"
+                                   th:href="@{/edit-clothes/{id}(id=${cloth.id})}">
+                                    ✏️ Edit
+                                </a>
+
+                                <a class="delete-btn"
+                                   th:href="@{/delete-clothes/{id}(id=${cloth.id})}"
+                                   onclick="return confirm('Are you sure you want to delete this clothing item?');">
+                                    🗑️ Delete
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Empty Section -->
+
+                    <div class="empty">
+                        <div class="empty-icon">📦</div>
+                        Empty Section
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- No Search Result -->
+
+    <p class="message" id="noResults" style="display:none;">
+        No matching clothes found.
+    </p>
+
+    <!-- Navigation -->
+
+    <div class="buttons">
+
+        <a class="back" th:href="@{/add-clothes}">
+            + Add Clothes
+        </a>
+
+        <a class="back" th:href="@{/collection}">
+            My Collection
+        </a>
+
+        <a class="back" th:href="@{/dashboard}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+/* Show Empty Sections */
+
+function updateEmptySections() {
+
+    document.querySelectorAll(".section").forEach(section => {
+
+        const items = section.querySelectorAll(".item");
+        const empty = section.querySelector(".empty");
+
+        empty.style.display =
+            items.length === 0 ? "block" : "none";
+
+    });
+}
+
+/* Open and Close Rack */
+
+function toggleRack(header) {
+
+    const content = header.nextElementSibling;
+
+    content.style.display =
+        content.style.display === "none" ? "block" : "none";
+}
+
+/* Find My Clothes */
+
+function findClothes() {
+
+    const query = document.getElementById("search")
+        .value.trim().toLowerCase();
+
+    let found = 0;
+
+    document.querySelectorAll(".rack").forEach(rack => {
+
+        let rackFound = 0;
+
+        rack.querySelectorAll(".section").forEach(section => {
+
+            let sectionFound = 0;
+
+            section.querySelectorAll(".item").forEach(item => {
+
+                const match = (item.dataset.search || "")
+                    .toLowerCase().includes(query);
+
+                item.style.display = match ? "" : "none";
+
+                item.classList.toggle(
+                    "highlight", query !== "" && match
+                );
+
+                if (match) {
+                    sectionFound++;
+                    rackFound++;
+                    found++;
+                }
+
+            });
+
+            section.classList.toggle(
+                "highlight",
+                query !== "" && sectionFound > 0
+            );
+
+            section.querySelector(".empty").style.display =
+                query === "" && sectionFound === 0
+                ? "block" : "none";
+
+        });
+
+        rack.classList.toggle(
+            "highlight",
+            query !== "" && rackFound > 0
+        );
+
+        rack.style.display =
+            query === "" || rackFound > 0 ? "" : "none";
+
+        rack.querySelector(".rack-content").style.display =
+            "block";
+
+    });
+
+    const resultInfo = document.getElementById("resultInfo");
+
+    if (query !== "" && found > 0) {
+
+        resultInfo.style.display = "block";
+
+        resultInfo.textContent =
+            "Clothes Found: " + found +
+            " | Check the green highlighted rack and section.";
+
+    } else {
+
+        resultInfo.style.display = "none";
+
+    }
+
+    document.getElementById("noResults").style.display =
+        query !== "" && found === 0 ? "block" : "none";
+
+}
+
+/* Initial Page Load */
+
+updateEmptySections();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Category Clothes</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #faf5f2;
+    color: #513943;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px;
+}
+
+.header {
+    background: linear-gradient(135deg, #513943, #a77c82);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.header p {
+    font-size: 16px;
+}
+
+.clothes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.clothes-card {
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.clothes-card:hover {
+    transform: translateY(-5px);
+}
+
+.clothes-card img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+}
+
+.details {
+    padding: 20px;
+}
+
+.details h2 {
+    margin-bottom: 12px;
+    color: #513943;
+}
+
+.details p {
+    margin-bottom: 8px;
+    color: #666;
+}
+
+.back-btn {
+    display: inline-block;
+    background: #513943;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    margin-top: 25px;
+}
+
+.empty {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1 th:text="${category}">Shirts</h1>
+
+        <p>
+            Total Clothes:
+            <span th:text="${totalClothes}">0</span>
+        </p>
+
+    </div>
+
+    <div class="clothes-grid">
+
+        <div class="clothes-card"
+             th:each="item : ${clothes}">
+
+            <img th:if="${item.image != null and !item.image.isEmpty()}"
+                 th:src="@{/uploads/{file}(file=${item.image})}"
+                 alt="Clothing Image">
+
+            <div class="details">
+
+                <h2 th:text="${item.name}">
+                    Clothing Name
+                </h2>
+
+                <p>
+                    <b>Category:</b>
+                    <span th:text="${item.category}"></span>
+                </p>
+
+                <p>
+                    <b>Color:</b>
+                    <span th:text="${item.color}"></span>
+                </p>
+
+                <p>
+                    <b>Season:</b>
+                    <span th:text="${item.season}"></span>
+                </p>
+
+                <p>
+                    <b>Occasion:</b>
+                    <span th:text="${item.occasion}"></span>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(clothes)}">
+
+        <h2>No Clothes Found</h2>
+
+        <p>No clothes added in this category.</p>
+
+    </div>
+
+    <a class="back-btn"
+       th:href="@{/dashboard}">
+
+        ← Back to Dashboard
+
+    </a>
+
+</div>
+
+</body>
+</html>

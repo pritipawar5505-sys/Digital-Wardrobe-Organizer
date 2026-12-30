@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Wardrobe Statistics</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #faf5f2, #f0dfe1);
+            margin: 0;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: #513943;
+            font-size: 38px;
+            margin-top: 30px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #79545e;
+            font-size: 18px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 40px auto;
+            max-width: 1100px;
+        }
+
+        .card {
+            padding: 30px;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+        }
+
+        .icon {
+            font-size: 50px;
+        }
+
+        .card h2 {
+            color: #513943;
+            font-size: 21px;
+        }
+
+        .number {
+            font-size: 45px;
+            font-weight: bold;
+            color: #513943;
+        }
+
+        .clothes {
+            background: #f5d5df;
+        }
+
+        .categories {
+            background: #d6e8ff;
+        }
+
+        .colors {
+            background: #e5d8ff;
+        }
+
+        .occasions {
+            background: #d5efdc;
+        }
+
+        .back {
+            display: inline-block;
+            background: #79545e;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #513943;
+        }
+
+        .buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .chart-box {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .chart-box h2 {
+            text-align: center;
+            color: #513943;
+        }
+
+        .chart-row {
+            margin: 20px 0;
+        }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            color: #513943;
+            font-weight: bold;
+        }
+
+        .bar-background {
+            background: #f0dfe1;
+            height: 22px;
+            border-radius: 12px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #a77c82, #79545e);
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <a th:href="@{/dashboard}" class="back">
+        🏠 Back to Dashboard
+    </a>
+
+    <h1>📊 Wardrobe Statistics</h1>
+
+    <p class="subtitle">
+        Overview of your digital wardrobe
+    </p>
+
+    <div class="container">
+
+        <div class="card clothes">
+            <div class="icon">👗</div>
+            <h2>Total Clothes</h2>
+            <div class="number" th:text="${totalClothes}">0</div>
+        </div>
+
+        <div class="card categories">
+            <div class="icon">🗂️</div>
+            <h2>Total Categories</h2>
+            <div class="number" th:text="${totalCategories}">0</div>
+        </div>
+
+        <div class="card colors">
+            <div class="icon">🎨</div>
+            <h2>Total Colors</h2>
+            <div class="number" th:text="${totalColors}">0</div>
+        </div>
+
+        <div class="card occasions">
+            <div class="icon">🎉</div>
+            <h2>Total Occasions</h2>
+            <div class="number" th:text="${totalOccasions}">0</div>
+        </div>
+
+    </div>
+
+    <!-- Category-wise Bar Chart -->
+
+    <div class="chart-box">
+
+        <h2>📊 Category-wise Clothing Count</h2>
+
+        <p th:if="${#maps.isEmpty(categoryCounts)}">
+            No clothes available.
+        </p>
+
+        <div class="chart-row" th:each="entry : ${categoryCounts}">
+
+            <div class="chart-label">
+
+                <span th:text="${entry.key}"></span>
+
+                <span th:text="${entry.value}"></span>
+
+            </div>
+
+            <div class="bar-background">
+
+                <div class="bar-fill"
+                     th:style="'width: ' +
+                     (${totalClothes > 0}
+                     ? ${entry.value * 100.0 / totalClothes}
+                     : 0) + '%;'">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="buttons">
+
+        <a th:href="@{/collection}" class="back">
+            👚 My Collection
+        </a>
+
+        <a th:href="@{/add-clothes}" class="back">
+            ➕ Add Clothes
+        </a>
+
+    </div>
+
+</body>
+</html>

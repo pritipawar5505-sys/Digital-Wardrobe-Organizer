@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clothing Categories</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #faf5f2;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #513943;
+            margin-top: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #513943;
+        }
+
+        .card p {
+            color: #79545e;
+            font-size: 16px;
+        }
+
+        .cloth-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .icon {
+            font-size: 50px;
+        }
+
+        .back {
+            display: inline-block;
+            background: #79545e;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .back:hover {
+            background: #513943;
+        }
+
+        .edit-btn {
+            display: inline-block;
+            background: #2878c8;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .edit-btn:hover {
+            background: #185a9d;
+        }
+
+        .delete-btn {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #b02a37;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a th:href="@{/dashboard}" class="back">
+        🏠 Back to Dashboard
+    </a>
+
+    <h1>📂 Clothing Categories</h1>
+
+    <div class="container">
+
+        <div class="card" th:each="cloth : ${clothes}">
+
+            <!-- Display Uploaded Image -->
+
+            <img class="cloth-image"
+                 th:if="${cloth.image != null and cloth.image != ''}"
+                 th:src="@{/uploads/{file}(file=${cloth.image})}"
+                 alt="Clothing Image">
+
+            <!-- Display Icon When Image Is Not Available -->
+
+            <div class="icon"
+                 th:if="${cloth.image == null or cloth.image == ''}"
+                 th:text="${cloth.category == 'Kurti' ? '👚' :
+                           cloth.category == 'T-Shirt' ? '👕' :
+                           cloth.category == 'Shirt' ? '👔' :
+                           cloth.category == 'Jeans' ? '👖' :
+                           cloth.category == 'Dress' ? '👗' :
+                           cloth.category == 'Saree' ? '🥻' :
+                           cloth.category == 'Jacket' ? '🧥' :
+                           cloth.category == 'Shoes' ? '👟' :
+                           cloth.category == 'Sweater' ? '🧶' :
+                           cloth.category == 'Skirt' ? '👗' : '👚'}">
+            </div>
+
+            <h2 th:text="${cloth.name}"></h2>
+
+            <p>
+                Category:
+                <span th:text="${cloth.category}"></span>
+            </p>
+
+            <p>
+                Color:
+                <span th:text="${cloth.color}"></span>
+            </p>
+
+            <a th:href="@{/edit-clothes/{id}(id=${cloth.id})}"
+               class="edit-btn">
+                ✏️ Edit
+            </a>
+
+            <a th:href="@{/delete-clothes/{id}(id=${cloth.id})}"
+               class="delete-btn"
+               onclick="return confirm('Are you sure you want to delete this clothing?')">
+                🗑 Delete
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Clothes</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #faf5f2;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #513943;
+        }
+
+        label {
+            display: block;
+            color: #513943;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .rack-location {
+            background: #f0dfe1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .rack-location h3 {
+            color: #513943;
+            text-align: center;
+            margin: 0 0 10px;
+        }
+
+        .preview {
+            display: block;
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .update-btn {
+            width: 100%;
+            background: #79545e;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .update-btn:hover {
+            background: #513943;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #79545e;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>✏️ Edit Clothes</h1>
+
+    <form th:action="@{/update-clothes}"
+          th:object="${clothing}"
+          method="post"
+          enctype="multipart/form-data">
+
+        <input type="hidden" th:field="*{id}">
+
+        <label>Clothing Name</label>
+        <input type="text" th:field="*{name}" required>
+
+        <label>Category</label>
+        <input type="text" th:field="*{category}" required>
+
+        <label>Color</label>
+        <input type="text" th:field="*{color}" required>
+
+        <label>Season</label>
+
+        <select th:field="*{season}" required>
+            <option value="">Select Season</option>
+            <option value="Summer">Summer</option>
+            <option value="Winter">Winter</option>
+            <option value="Rainy">Rainy</option>
+            <option value="All Season">All Season</option>
+        </select>
+
+        <label>Occasion</label>
+
+        <select th:field="*{occasion}" required>
+            <option value="">Select Occasion</option>
+            <option value="College">College</option>
+            <option value="Party">Party</option>
+            <option value="Office">Office</option>
+            <option value="Wedding">Wedding</option>
+            <option value="Casual">Casual</option>
+            <option value="Formal">Formal</option>
+            <option value="Festival">Festival</option>
+            <option value="Traditional">Traditional</option>
+            <option value="Interview">Interview</option>
+        </select>
+
+        <!-- Smart Wardrobe Rack -->
+
+        <div class="rack-location">
+
+            <h3>🗄️ Wardrobe Location</h3>
+
+            <label>Rack Number</label>
+
+            <select th:field="*{rackNumber}" required>
+                <option value="">Select Rack Number</option>
+                <option value="Rack 1">Rack 1</option>
+                <option value="Rack 2">Rack 2</option>
+                <option value="Rack 3">Rack 3</option>
+                <option value="Rack 4">Rack 4</option>
+                <option value="Rack 5">Rack 5</option>
+            </select>
+
+            <label>Section Name</label>
+
+            <select th:field="*{sectionName}" required>
+                <option value="">Select Section</option>
+                <option value="Section A">Section A</option>
+                <option value="Section B">Section B</option>
+                <option value="Section C">Section C</option>
+                <option value="Section D">Section D</option>
+            </select>
+
+        </div>
+
+        <!-- Current Image -->
+
+        <div th:if="${clothing.image != null and clothing.image != ''}">
+
+            <label>Current Image</label>
+
+            <img class="preview"
+                 th:src="@{/uploads/{file}(file=${clothing.image})}"
+                 alt="Current clothing image">
+
+        </div>
+
+        <label>Change Image (Optional)</label>
+
+        <input type="file" name="imageFile" accept="image/*">
+
+        <button type="submit" class="update-btn">
+            Update Clothes
+        </button>
+
+    </form>
+
+    <a th:href="@{/collection}" class="back">
+        ← Back to Collection
+    </a>
+
+</div>
+
+</body>
+</html>

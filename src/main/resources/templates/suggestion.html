@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Outfit Suggestion</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+            min-height: 100vh;
+            text-align: center;
+            color: #513943;
+        }
+
+        h1 {
+            color: #8e44ad;
+            margin-top: 30px;
+        }
+
+        .form-box {
+            background: white;
+            max-width: 380px;
+            margin: 25px auto;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        button, .btn {
+            display: inline-block;
+            background: linear-gradient(90deg, #8e44ad, #e84393);
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            margin: 5px;
+        }
+
+        button:hover, .btn:hover {
+            opacity: 0.85;
+        }
+
+        .collection {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            padding: 25px;
+        }
+
+        .card {
+            background: white;
+            width: 260px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .clothes-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .icon {
+            font-size: 50px;
+        }
+
+        .card h2 {
+            color: #e84393;
+        }
+
+        .card p {
+            text-align: left;
+        }
+
+        .message {
+            color: #513943;
+            margin: 20px;
+        }
+
+        .navigation {
+            margin: 25px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>✨ Smart Outfit Suggestion</h1>
+
+    <p>Select an occasion to find matching clothes.</p>
+
+    <div class="form-box">
+
+        <form th:action="@{/suggest-outfit}" method="get">
+
+            <label for="occasion">
+                <b>Select Occasion</b>
+            </label>
+
+            <select name="occasion" id="occasion" required>
+
+                <option value="">-- Select Occasion --</option>
+
+                <option value="College">College</option>
+
+                <option value="Party">Party</option>
+
+                <option value="Office">Office</option>
+
+                <option value="Wedding">Wedding</option>
+
+                <option value="Casual">Casual</option>
+
+                <option value="Formal">Formal</option>
+
+                <option value="Festival">Festival</option>
+
+                <option value="Traditional">Traditional</option>
+
+                <option value="Interview">Interview</option>
+
+            </select>
+
+            <button type="submit">
+                ✨ Suggest Outfit
+            </button>
+
+        </form>
+
+    </div>
+
+    <div th:if="${selectedOccasion != null}">
+
+        <h2 th:text="${selectedOccasion + ' Outfit Suggestions'}">
+        </h2>
+
+        <div class="message"
+             th:if="${#lists.isEmpty(suggestions)}">
+
+            <h3>No matching clothes found!</h3>
+
+            <p>Add clothes for this occasion first.</p>
+
+        </div>
+
+        <div class="collection">
+
+            <div class="card" th:each="item : ${suggestions}">
+
+                <img class="clothes-image"
+                     th:if="${item.image != null and !#strings.isEmpty(item.image)}"
+                     th:src="@{/uploads/{filename}(filename=${item.image})}"
+                     alt="Clothing Image">
+
+                <div class="icon"
+                     th:if="${item.image == null or #strings.isEmpty(item.image)}"
+                     th:text="${item.category == 'T-Shirt' ? '👕' :
+                               item.category == 'Kurti' ? '👚' :
+                               item.category == 'Jeans' ? '👖' :
+                               item.category == 'Jacket' ? '🧥' :
+                               item.category == 'Saree' ? '🥻' :
+                               item.category == 'Shirt' ? '👔' :
+                               item.category == 'Shoes' ? '👟' : '👗'}">
+                </div>
+
+                <h2 th:text="${item.name}"></h2>
+
+                <p>
+                    <b>Category:</b>
+                    <span th:text="${item.category}"></span>
+                </p>
+
+                <p>
+                    <b>Color:</b>
+                    <span th:text="${item.color}"></span>
+                </p>
+
+                <p>
+                    <b>Season:</b>
+                    <span th:text="${item.season}"></span>
+                </p>
+
+                <p>
+                    <b>Occasion:</b>
+                    <span th:text="${item.occasion}"></span>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="navigation">
+
+        <a class="btn" th:href="@{/dashboard}">
+            🏠 Back to Dashboard
+        </a>
+
+        <a class="btn" th:href="@{/collection}">
+            👗 My Collection
+        </a>
+
+    </div>
+
+</body>
+</html>
