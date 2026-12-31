@@ -40,9 +40,9 @@ To provide a smart and user-friendly platform for managing clothes and simplifyi
 - Mobile Application
 
 ## 👩‍💻 Developed By
-Priti Indalkar
-Harshani Mankar
-Mona Bonthu
+Priti Indalkar ,
+Harshani Mankar ,
+Mona Bonthu ,
 Sakshi Ronge
 
 T.Y. B.Com (Computer Application)
