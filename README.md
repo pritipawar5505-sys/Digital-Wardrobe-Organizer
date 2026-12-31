@@ -41,5 +41,8 @@ To provide a smart and user-friendly platform for managing clothes and simplifyi
 
 ## 👩‍💻 Developed By
 Priti Indalkar
+Harshani Mankar
+Mona Bonthu
+Sakshi Ronge
 
 T.Y. B.Com (Computer Application)
